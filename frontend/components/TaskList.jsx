@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { tasksApi } from '@/services/api';
+import { getErrorMessage } from '@/utils/errorHandler';
 import TaskForm from './TaskForm';
 import TaskItem from './TaskItem';
 
@@ -15,7 +16,8 @@ const STATUS_OPTIONS = [
 export default function TaskList() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [fetchError, setFetchError] = useState(null);
+  const [crudError, setCrudError] = useState(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [editingId, setEditingId] = useState(null);
@@ -23,11 +25,12 @@ export default function TaskList() {
 
   const fetchTasks = () => {
     setLoading(true);
-    setError(null);
+    setFetchError(null);
+    setCrudError(null);
     tasksApi
       .getAll()
       .then((res) => setTasks(res.data))
-      .catch((err) => setError(err.response?.data?.message || 'Failed to load tasks'))
+      .catch((err) => setFetchError(getErrorMessage(err)))
       .finally(() => setLoading(false));
   };
 
@@ -44,35 +47,35 @@ export default function TaskList() {
   }, [tasks, search, statusFilter]);
 
   const handleCreate = (data) => {
-    setError(null);
+    setCrudError(null);
     return tasksApi.create(data)
       .then(() => {
         fetchTasks();
         setShowForm(false);
       })
-      .catch((err) => setError(err.response?.data?.message || 'Failed to create task'));
+      .catch((err) => setCrudError(getErrorMessage(err)));
   };
 
   const handleUpdate = (id, data) => {
-    setError(null);
+    setCrudError(null);
     return tasksApi.update(id, data)
       .then(() => {
         fetchTasks();
         setEditingId(null);
       })
-      .catch((err) => setError(err.response?.data?.message || 'Failed to update task'));
+      .catch((err) => setCrudError(getErrorMessage(err)));
   };
 
   const handleStatusToggle = (id, data) => {
-    return tasksApi.update(id, data).then(fetchTasks);
+    return tasksApi.update(id, data).then(fetchTasks).catch((err) => setCrudError(getErrorMessage(err)));
   };
 
   const handleDelete = (id) => {
     if (confirm('Delete this task?')) {
-      setError(null);
+      setCrudError(null);
       tasksApi.delete(id)
         .then(fetchTasks)
-        .catch((err) => setError(err.response?.data?.message || 'Failed to delete task'));
+        .catch((err) => setCrudError(getErrorMessage(err)));
     }
   };
 
@@ -85,10 +88,10 @@ export default function TaskList() {
     );
   }
 
-  if (error) {
+  if (fetchError) {
     return (
       <div className="rounded-xl border border-red-200 bg-red-50 p-6">
-        <p className="text-red-600">{error}</p>
+        <p className="text-red-600">{fetchError}</p>
         <button
           onClick={fetchTasks}
           className="mt-4 rounded-lg bg-red-100 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-200"
@@ -101,11 +104,11 @@ export default function TaskList() {
 
   return (
     <div className="space-y-6">
-      {error && (
+      {crudError && (
         <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3">
-          <p className="text-sm text-red-600">{error}</p>
+          <p className="text-sm text-red-600">{crudError}</p>
           <button
-            onClick={() => setError(null)}
+            onClick={() => setCrudError(null)}
             className="text-red-600 hover:text-red-800"
             aria-label="Dismiss"
           >

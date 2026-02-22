@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authApi } from '@/services/api';
+import { getErrorMessage } from '@/utils/errorHandler';
 import { useAuth } from '@/context/AuthContext';
 
 export default function ProfileCard() {
@@ -21,7 +22,7 @@ export default function ProfileCard() {
     authApi
       .getProfile()
       .then((res) => setProfile(res.data))
-      .catch((err) => setError(err.response?.data?.message || 'Failed to load profile'))
+      .catch((err) => setError(getErrorMessage(err)))
       .finally(() => setLoading(false));
   }, []);
 

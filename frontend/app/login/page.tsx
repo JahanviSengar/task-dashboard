@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { getErrorMessage } from '@/utils/errorHandler';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -27,8 +28,7 @@ export default function LoginPage() {
       await login({ email, password });
       router.replace('/dashboard');
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(msg || 'Login failed');
+      setError(getErrorMessage(err as { response?: { data?: { message?: string } }; message?: string }));
     } finally {
       setLoading(false);
     }

@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { getErrorMessage } from '@/utils/errorHandler';
 
 export default function SignupPage() {
   const [name, setName] = useState('');
@@ -27,8 +28,7 @@ export default function SignupPage() {
       await register({ name, email, password });
       router.replace('/dashboard');
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(msg || 'Registration failed');
+      setError(getErrorMessage(err as { response?: { data?: { message?: string } }; message?: string }));
     } finally {
       setLoading(false);
     }

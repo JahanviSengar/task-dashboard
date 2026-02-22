@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { getErrorMessage } from '@/utils/errorHandler';
 
 const STATUS_OPTIONS = ['todo', 'in-progress', 'done'];
 const PRIORITY_OPTIONS = ['low', 'medium', 'high'];
@@ -31,7 +32,7 @@ export default function TaskForm({ initial, onSubmit, onCancel, submitLabel = 'S
       priority,
       dueDate: dueDate || undefined,
     })
-      .catch((err) => setError(err.response?.data?.message || 'Failed to save'))
+      .catch((err) => setError(getErrorMessage(err)))
       .finally(() => setSaving(false));
   };
 
